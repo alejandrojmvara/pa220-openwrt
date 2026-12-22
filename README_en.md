@@ -13,7 +13,7 @@ An unlicensed Palo Alto PA-220 turned into the edge router of a homelab with Ope
 
 This repository documents how it was done, in the order it was done, including the problems that came up and how they were solved. The goal is that someone with another PA-220 can reproduce it and understand the reasoning behind each decision.
 
-> **Warning.** The installation repartitions the device's eMMC and wipes PAN-OS. The only way back is a full backup taken beforehand (chapter 03). Everything here was done on an OpenWrt snapshot built from a pull request that had not been merged yet. This is not a configuration supported by Palo Alto or by OpenWrt.
+> **Warning.** The installation repartitions the device's eMMC and wipes PAN-OS. The only way back is a full backup taken beforehand (chapter 03). Everything here was done on an OpenWrt snapshot built from a pull request that had not been merged yet. This is not a configuration supported by Palo Alto or by OpenWrt. Before going further, read the [notice](AVISO.md#notice): this project is not affiliated with Palo Alto Networks and is not a recommendation.
 
 ## What ended up working
 

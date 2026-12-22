@@ -13,7 +13,7 @@ Un Palo Alto PA-220 sin licencia, convertido en el borde de un homelab con OpenW
 
 Este repositorio documenta cómo se hizo, en el orden en que se hizo, con los problemas que aparecieron y cómo se resolvieron. La idea es que alguien con otro PA-220 pueda reproducirlo y que entienda el porqué de cada decisión.
 
-> **Advertencia.** La instalación reparticiona el eMMC del equipo y borra PAN-OS. La única vuelta atrás es un backup completo hecho antes (capítulo 03). Todo esto se hizo sobre un snapshot de OpenWrt compilado desde un pull request que todavía no estaba incorporado. No es una configuración soportada por Palo Alto ni por OpenWrt.
+> **Advertencia.** La instalación reparticiona el eMMC del equipo y borra PAN-OS. La única vuelta atrás es un backup completo hecho antes (capítulo 03). Todo esto se hizo sobre un snapshot de OpenWrt compilado desde un pull request que todavía no estaba incorporado. No es una configuración soportada por Palo Alto ni por OpenWrt. Antes de seguir, leé el [aviso](AVISO.md): este proyecto no tiene relación con Palo Alto Networks y no es una recomendación.
 
 ## Qué quedó funcionando
 
