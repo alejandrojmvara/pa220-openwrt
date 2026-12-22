@@ -1,0 +1,56 @@
+
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	list ipaddr '127.0.0.1/8'
+
+config globals 'globals'
+	option dhcp_default_duid '<DHCP_DUID>'
+
+config device
+	option name 'br-lan'
+	option type 'bridge'
+	list ports 'mgt'
+	list ports 'eth2'
+	list ports 'eth3'
+	list ports 'eth4'
+	list ports 'eth5'
+	list ports 'eth6'
+	list ports 'eth7'
+	list ports 'eth8'
+
+config interface 'lan'
+	option device 'br-lan'
+	option proto 'static'
+	list ipaddr '192.168.1.1/24'
+
+config interface 'wan'
+	option device 'eth1'
+	option proto 'dhcp'
+
+config interface 'wgoci'
+	option proto 'wireguard'
+	option private_key '<WG_PRIVATE_KEY_PA>'
+	option mtu '1420'
+	list addresses '10.10.10.2/24'
+
+config wireguard_wgoci
+	option description 'oracle'
+	option public_key '<WG_PUBLIC_KEY_OCI>'
+	option endpoint_host '203.0.113.10'
+	option endpoint_port '51820'
+	option persistent_keepalive '25'
+	option route_allowed_ips '0'
+	list allowed_ips '0.0.0.0/0'
+
+config rule
+	option mark '0x99'
+	option lookup '99'
+	option priority '100'
+
+config route
+	option interface 'wgoci'
+	option target '0.0.0.0'
+	option netmask '0.0.0.0'
+	option table '99'
+

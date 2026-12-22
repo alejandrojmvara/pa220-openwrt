@@ -1,0 +1,15 @@
+{
+	"luci-app-suricata-ips-sig": {
+		"description": "Suricata IPS (firmas)",
+		"read": {
+			"ubus": {
+				"suricata-ips-sig": [ "list" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"suricata-ips-sig": [ "suppress_add", "suppress_del", "disable_add", "disable_del", "apply" ]
+			}
+		}
+	}
+}

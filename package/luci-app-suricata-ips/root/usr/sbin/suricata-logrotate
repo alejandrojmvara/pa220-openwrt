@@ -1,0 +1,19 @@
+#!/bin/sh
+# Rota por tamanio los logs de Suricata en /var/log/suricata (RAM)
+LOGDIR=/var/log/suricata
+MAX_KB=${MAX_KB:-102400}
+ROTATED=0
+
+for f in eve.json alerts.json suricata.log; do
+    [ -f "$LOGDIR/$f" ] || continue
+    SIZE=$(du -k "$LOGDIR/$f" | cut -f1)
+    [ "$SIZE" -ge "$MAX_KB" ] || continue
+    mv -f "$LOGDIR/$f" "$LOGDIR/$f.1"
+    ROTATED=1
+done
+
+if [ "$ROTATED" -eq 1 ]; then
+    PID=$(pgrep -f '^/usr/bin/suricata' | head -1)
+    [ -n "$PID" ] && kill -HUP "$PID"
+    logger -t suricata-logrotate "logs rotados (limite ${MAX_KB} KB)"
+fi

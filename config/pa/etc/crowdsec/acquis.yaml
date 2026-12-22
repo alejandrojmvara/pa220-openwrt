@@ -1,0 +1,6 @@
+# Logs del sistema (logd reenvía por syslog a CrowdSec)
+source: syslog
+listen_addr: 127.0.0.1
+listen_port: 4242
+labels:
+  type: syslog

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Integracion de Suricata IPS: include del firewall y tareas de cron (solo si faltan)
+
+if ! uci -q get firewall.ips >/dev/null; then
+	uci set firewall.ips=include
+	uci set firewall.ips.type='nftables'
+	uci set firewall.ips.path='/etc/suricata/ips-queues.nft'
+	uci set firewall.ips.position='ruleset-post'
+	uci commit firewall
+fi
+
+CRON=/etc/crontabs/root
+touch "$CRON"
+grep -q '/usr/sbin/suricata-logrotate' "$CRON" || echo '*/15 * * * * /usr/sbin/suricata-logrotate' >> "$CRON"
+grep -q '/usr/sbin/suricata-ips-rules' "$CRON" || echo '23 7 * * * /usr/sbin/suricata-ips-rules' >> "$CRON"
+/etc/init.d/cron restart >/dev/null 2>&1
+
+exit 0

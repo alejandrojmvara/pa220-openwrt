@@ -1,0 +1,324 @@
+#!/usr/bin/ucode
+// Genera /etc/haproxy.cfg a partir de /etc/config/haproxy-sitios.
+//
+// Códigos de salida:
+//   0  config nueva generada, validada e instalada
+//   1  error: la config nueva no se instaló, queda la anterior
+//   2  deshabilitado o sin publicaciones: HAProxy debe quedar detenido
+
+'use strict';
+
+import { cursor } from 'uci';
+import { open, popen, rename, unlink } from 'fs';
+
+const CONF   = getenv('HS_CONF')   ?? 'haproxy-sitios';
+const OUT    = getenv('HS_OUT')    ?? '/etc/haproxy.cfg';
+const STATUS = getenv('HS_STATUS') ?? '/var/run/haproxy-sitios.status';
+const TMP    = OUT + '.sitios-tmp';
+
+const NAME_RE   = /^[A-Za-z0-9_-]+$/;
+const DOMAIN_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+const IP4_RE    = /^([0-9]{1,3}\.){3}[0-9]{1,3}$/;
+
+let warnings = [];
+
+function now() {
+	let p = popen('date "+%Y-%m-%d %H:%M:%S"');
+	let d = p ? trim(p.read('all')) : '';
+	if (p) p.close();
+	return d;
+}
+
+function set_status(state, msg) {
+	let f = open(STATUS, 'w');
+	if (f) {
+		f.write(sprintf('%s %s: %s\n', state, now(), msg));
+		for (let w in warnings)
+			f.write('AVISO: ' + w + '\n');
+		f.close();
+	}
+	print(sprintf('%s: %s\n', state, msg));
+	for (let w in warnings)
+		print('AVISO: ' + w + '\n');
+}
+
+function warn(msg) {
+	push(warnings, msg);
+}
+
+function as_list(v) {
+	if (v == null) return [];
+	return (type(v) == 'array') ? v : [ v ];
+}
+
+function valid_port(v) {
+	let n = +v;
+	return (type(n) == 'int' && n >= 1 && n <= 65535) ? n : null;
+}
+
+// --- Lectura de la config -------------------------------------------------
+
+let uci = getenv('HS_CONFDIR') ? cursor(getenv('HS_CONFDIR')) : cursor();
+if (!uci.load(CONF)) {
+	set_status('ERROR', 'no se pudo leer /etc/config/' + CONF);
+	exit(1);
+}
+
+if (uci.get(CONF, 'general', 'enabled') != '1') {
+	set_status('DETENIDO', 'el servicio está deshabilitado');
+	exit(2);
+}
+
+let binds = [];
+for (let ip in as_list(uci.get(CONF, 'general', 'bind_ip'))) {
+	if (match(ip, IP4_RE))
+		push(binds, ip);
+	else
+		warn(sprintf('IP de escucha inválida ignorada: "%s"', ip));
+}
+
+if (!length(binds)) {
+	set_status('ERROR', 'no hay ninguna IP de escucha configurada');
+	exit(1);
+}
+
+// Destinos
+let destinos = {};
+uci.foreach(CONF, 'destino', function(s) {
+	if (s.enabled == '0')
+		return;
+
+	let name = s.name ?? '';
+	if (!match(name, NAME_RE)) {
+		warn(sprintf('destino con nombre inválido ignorado: "%s"', name));
+		return;
+	}
+	if (destinos[name]) {
+		warn(sprintf('destino "%s" repetido; se usa el primero', name));
+		return;
+	}
+	if (!match(s.ip ?? '', IP4_RE)) {
+		warn(sprintf('destino "%s": IP inválida, se ignora', name));
+		return;
+	}
+	let port = valid_port(s.port);
+	if (!port) {
+		warn(sprintf('destino "%s": puerto inválido, se ignora', name));
+		return;
+	}
+	let http_port = null;
+	if (length(s.http_port ?? '')) {
+		http_port = valid_port(s.http_port);
+		if (!http_port)
+			warn(sprintf('destino "%s": puerto HTTP inválido, se ignora el HTTP', name));
+	}
+
+	destinos[name] = {
+		ip: s.ip,
+		port: port,
+		http_port: http_port,
+		check: (s.check != '0'),
+		used_tls: false,
+		http_domains: []
+	};
+});
+
+// Publicaciones, agrupadas por puerto de entrada
+let ports = {};
+let port_list = [];
+
+uci.foreach(CONF, 'publicacion', function(s) {
+	if (s.enabled == '0')
+		return;
+
+	let dname = s.destino ?? '';
+	let d = destinos[dname];
+	if (!d) {
+		warn(sprintf('publicación hacia destino inexistente o inactivo "%s" ignorada', dname));
+		return;
+	}
+
+	let port = valid_port(s.port ?? '443');
+	if (!port) {
+		warn(sprintf('publicación hacia "%s": puerto de entrada inválido, se ignora', dname));
+		return;
+	}
+	if (port == 80) {
+		warn(sprintf('publicación hacia "%s": el puerto 80 lo maneja el campo "puerto HTTP" del destino, se ignora', dname));
+		return;
+	}
+
+	let domain = lc(trim(s.domain ?? ''));
+	if (length(domain) && !match(domain, DOMAIN_RE)) {
+		warn(sprintf('dominio inválido ignorado: "%s"', domain));
+		return;
+	}
+
+	if (!ports[port]) {
+		ports[port] = { order: [], sni: {}, seen: {}, def: null };
+		push(port_list, port);
+	}
+	let P = ports[port];
+
+	if (!length(domain)) {
+		if (P.def && P.def != dname)
+			warn(sprintf('puerto %d: ya hay un destino para "cualquier dominio" (%s); se ignora %s', port, P.def, dname));
+		else
+			P.def = dname;
+	}
+	else {
+		if (P.seen[domain] && P.seen[domain] != dname) {
+			warn(sprintf('puerto %d: %s ya apunta a %s; se ignora el duplicado hacia %s', port, domain, P.seen[domain], dname));
+			return;
+		}
+		if (!P.seen[domain]) {
+			P.seen[domain] = dname;
+			if (!P.sni[dname]) {
+				P.sni[dname] = [];
+				push(P.order, dname);
+			}
+			push(P.sni[dname], domain);
+		}
+		if (d.http_port && index(d.http_domains, domain) < 0)
+			push(d.http_domains, domain);
+	}
+
+	d.used_tls = true;
+});
+
+// Dominios HTTP: un dominio solo puede ir a un destino
+let http_seen = {};
+let http_order = [];
+for (let name, d in destinos) {
+	let keep = [];
+	for (let dom in d.http_domains) {
+		if (http_seen[dom]) {
+			warn(sprintf('HTTP: %s ya apunta a %s; se ignora hacia %s', dom, http_seen[dom], name));
+			continue;
+		}
+		http_seen[dom] = name;
+		push(keep, dom);
+	}
+	d.http_domains = keep;
+	if (length(keep))
+		push(http_order, name);
+}
+
+if (!length(port_list) && !length(http_order)) {
+	set_status('DETENIDO', 'no hay publicaciones activas');
+	exit(2);
+}
+
+// --- Armado de haproxy.cfg ------------------------------------------------
+
+let o = [];
+function line(s) { push(o, s ?? ''); }
+
+line('# GENERADO por luci-app-haproxy-sitios. NO EDITAR A MANO:');
+line('# se sobrescribe cada vez que se guardan los cambios en LuCI');
+line('# (Servicios > HAProxy Sitios) o en /etc/config/' + CONF + '.');
+line();
+line('global');
+line('    log /dev/log local0');
+line('    user nobody');
+line('    group nogroup');
+line('    daemon');
+line('    maxconn 2000');
+line();
+line('defaults');
+line('    log global');
+line('    option dontlognull');
+line('    timeout connect 5s');
+line('    timeout client  1m');
+line('    timeout server  1m');
+line('    timeout tunnel  1h');
+
+for (let port in sort(port_list, (a, b) => a - b)) {
+	let P = ports[port];
+	line();
+	line(sprintf('frontend fe_tcp_%d', port));
+	for (let ip in binds)
+		line(sprintf('    bind %s:%d', ip, port));
+	line('    mode tcp');
+	line('    option tcplog');
+
+	if (length(P.order)) {
+		// Hay dominios: inspeccionar el saludo TLS para leer el SNI
+		line('    tcp-request inspect-delay 5s');
+		line('    tcp-request content accept if { req.ssl_hello_type 1 }');
+		for (let dname in P.order)
+			line(sprintf('    use_backend be_%s if { req.ssl_sni -i %s }', dname, join(' ', P.sni[dname])));
+	}
+	if (P.def)
+		line(sprintf('    default_backend be_%s', P.def));
+}
+
+if (length(http_order)) {
+	line();
+	line('frontend fe_http_80');
+	for (let ip in binds)
+		line(sprintf('    bind %s:80', ip));
+	line('    mode http');
+	line('    option httplog');
+	line('    option forwardfor');
+	line('    timeout http-request 10s');
+	line('    http-request set-var(txn.host) req.hdr(host),field(1,:),lower');
+	for (let name in http_order)
+		line(sprintf('    use_backend be_%s_http if { var(txn.host) -m str %s }', name, join(' ', destinos[name].http_domains)));
+}
+
+for (let name in sort(keys(destinos))) {
+	let d = destinos[name];
+	let chk = d.check ? ' check' : '';
+	if (d.used_tls) {
+		line();
+		line(sprintf('backend be_%s', name));
+		line('    mode tcp');
+		line(sprintf('    server %s %s:%d%s', name, d.ip, d.port, chk));
+	}
+	if (length(d.http_domains)) {
+		line();
+		line(sprintf('backend be_%s_http', name));
+		line('    mode http');
+		line(sprintf('    server %s %s:%d%s', name, d.ip, d.http_port, chk));
+	}
+}
+
+let cfg = join('\n', o) + '\n';
+
+// --- Validar e instalar ---------------------------------------------------
+
+let f = open(TMP, 'w');
+if (!f) {
+	set_status('ERROR', 'no se pudo escribir ' + TMP);
+	exit(1);
+}
+f.write(cfg);
+f.close();
+
+let p = popen(sprintf("haproxy -c -f '%s' 2>&1", TMP));
+let out = p ? p.read('all') : 'no se pudo ejecutar haproxy';
+let rc = p ? p.close() : 1;
+
+if (rc != 0) {
+	unlink(TMP);
+	for (let l in split(trim(out), '\n'))
+		if (match(l, /ALERT|error/i))
+			warn('haproxy: ' + l);
+	set_status('ERROR', 'HAProxy rechazó la config generada; se mantiene la anterior');
+	exit(1);
+}
+
+if (!rename(TMP, OUT)) {
+	unlink(TMP);
+	set_status('ERROR', 'no se pudo reemplazar ' + OUT);
+	exit(1);
+}
+
+let n_pub = 0;
+for (let port in port_list)
+	n_pub += length(keys(ports[port].seen)) + (ports[port].def ? 1 : 0);
+
+set_status('OK', sprintf('config aplicada: %d publicación(es) en %d puerto(s)%s',
+	n_pub, length(port_list), length(http_order) ? ' + HTTP en el 80' : ''));
+exit(0);

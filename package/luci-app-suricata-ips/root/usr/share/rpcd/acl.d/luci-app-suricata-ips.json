@@ -1,0 +1,10 @@
+{
+	"luci-app-suricata-ips": {
+		"description": "Suricata IPS",
+		"read": {
+			"ubus": {
+				"suricata-ips": [ "status", "alerts", "bans" ]
+			}
+		}
+	}
+}

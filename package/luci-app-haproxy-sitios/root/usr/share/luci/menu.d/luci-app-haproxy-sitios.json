@@ -1,0 +1,14 @@
+{
+	"admin/services/haproxy-sitios": {
+		"title": "HAProxy Sitios",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "haproxy-sitios/sitios"
+		},
+		"depends": {
+			"acl": [ "luci-app-haproxy-sitios" ],
+			"uci": { "haproxy-sitios": true }
+		}
+	}
+}

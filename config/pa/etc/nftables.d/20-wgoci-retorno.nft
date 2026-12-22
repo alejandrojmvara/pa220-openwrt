@@ -1,0 +1,11 @@
+# Las respuestas de conexiones que entraron por el túnel vuelven por el túnel.
+chain wgoci_retorno_pre {
+type filter hook prerouting priority mangle; policy accept;
+iifname "wgoci" ct state new ct mark set 0x99
+iifname != "wgoci" ct mark 0x99 meta mark set 0x99
+}
+
+chain wgoci_retorno_out {
+type route hook output priority mangle; policy accept;
+ct mark 0x99 meta mark set 0x99
+}

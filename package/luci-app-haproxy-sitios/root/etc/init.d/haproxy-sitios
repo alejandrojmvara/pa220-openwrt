@@ -1,0 +1,53 @@
+#!/bin/sh /etc/rc.common
+# Regenera /etc/haproxy.cfg desde /etc/config/haproxy-sitios y aplica.
+# LuCI llama a "reload" al guardar (ver /usr/share/ucitrack).
+
+START=98
+
+GEN=/usr/libexec/haproxy-sitios/generate
+HAP=/etc/init.d/haproxy
+
+apply() {
+	$GEN
+	case $? in
+	0)
+		$HAP enable
+		if $HAP running >/dev/null 2>&1; then
+			$HAP reload
+		else
+			$HAP start
+		fi
+		;;
+	2)
+		$HAP stop
+		$HAP disable
+		;;
+	*)
+		logger -t haproxy-sitios "config rechazada, se mantiene la anterior (ver /var/run/haproxy-sitios.status)"
+		return 1
+		;;
+	esac
+}
+
+# En el arranque solo regenera (antes de que HAProxy arranque en S99).
+# Que HAProxy arranque o no lo decide si quedó habilitado en la última aplicación.
+boot() {
+	$GEN >/dev/null 2>&1
+	return 0
+}
+
+start() {
+	apply
+}
+
+restart() {
+	apply
+}
+
+reload() {
+	apply
+}
+
+stop() {
+	:
+}

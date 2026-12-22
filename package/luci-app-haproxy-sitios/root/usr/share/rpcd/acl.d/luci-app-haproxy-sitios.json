@@ -1,0 +1,14 @@
+{
+	"luci-app-haproxy-sitios": {
+		"description": "Acceso a la configuración de HAProxy Sitios",
+		"read": {
+			"uci": [ "haproxy-sitios" ],
+			"file": {
+				"/var/run/haproxy-sitios.status": [ "read" ]
+			}
+		},
+		"write": {
+			"uci": [ "haproxy-sitios" ]
+		}
+	}
+}

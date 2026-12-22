@@ -1,0 +1,65 @@
+
+config general 'general'
+	option enabled '1'
+	list bind_ip '10.10.10.2'
+
+config destino
+	option enabled '1'
+	option name 'web1'
+	option port '443'
+	option http_port '80'
+	option check '1'
+	option ip '192.168.1.15'
+
+config publicacion
+	option enabled '1'
+	option port '443'
+	option domain 'example.com'
+	option destino 'web1'
+
+config destino
+	option enabled '1'
+	option name 'web2'
+	option ip '192.168.1.5'
+	option port '443'
+	option check '1'
+
+config destino
+	option enabled '1'
+	option name 'web3'
+	option ip '192.168.1.10'
+	option port '443'
+	option check '1'
+
+config publicacion
+	option enabled '1'
+	option port '443'
+	option domain 'cloud.example.com'
+	option destino 'web1'
+
+config publicacion
+	option enabled '1'
+	option port '443'
+	option domain 'jellyfin.example.com'
+	option destino 'jellyfin'
+
+config destino
+	option enabled '1'
+	option name 'jellyfin'
+	option ip '192.168.1.15'
+	option port '8096'
+	option check '1'
+
+config destino
+	option enabled '1'
+	option name 'luci'
+	option ip '127.0.0.1'
+	option port '4443'
+	option check '1'
+
+config publicacion
+	option enabled '1'
+	option port '443'
+	option domain 'wrt.example.com'
+	option destino 'luci'
+

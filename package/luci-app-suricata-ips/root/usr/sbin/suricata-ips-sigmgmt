@@ -1,0 +1,17 @@
+#!/bin/sh
+# Aplica la lista de SIDs deshabilitados sobre un directorio de reglas.
+# Uso: suricata-ips-sigmgmt <directorio_de_reglas>
+DIR="${1:-/etc/suricata/rules}"
+LIST="${DISABLE_LIST:-/etc/suricata/disable.conf}"
+
+ls "$DIR"/*.rules >/dev/null 2>&1 || { echo "ERROR: sin reglas en $DIR"; exit 1; }
+
+# 1) reactivar todo lo que estaba marcado
+sed -i 's/^#DIS# //' "$DIR"/*.rules
+
+# 2) SIDs de la lista (primer numero de cada linea)
+SIDS=$(grep -oE '^[0-9]+' "$LIST" 2>/dev/null | sort -u | tr '\n' '|' | sed 's/|$//')
+[ -z "$SIDS" ] && { echo "firmas deshabilitadas: 0"; exit 0; }
+
+sed -i -E "s/^((alert|drop|reject|pass) .*[(; ]sid: ?($SIDS);)/#DIS# \1/" "$DIR"/*.rules
+echo "firmas deshabilitadas: $(cat "$DIR"/*.rules | grep -c '^#DIS# ')"

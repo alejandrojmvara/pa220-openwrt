@@ -1,0 +1,33 @@
+{
+	"admin/services/suricata-ips": {
+		"title": "Suricata IPS",
+		"order": 60,
+		"action": { "type": "alias", "path": "admin/services/suricata-ips/overview" },
+		"depends": { "acl": [ "luci-app-suricata-ips" ] }
+	},
+	"admin/services/suricata-ips/overview": {
+		"title": "Resumen",
+		"order": 10,
+		"action": { "type": "view", "path": "suricata-ips/overview" }
+	},
+	"admin/services/suricata-ips/alerts": {
+		"title": "Alertas",
+		"order": 20,
+		"action": { "type": "view", "path": "suricata-ips/alerts" }
+	},
+	"admin/services/suricata-ips/firmas": {
+		"title": "Firmas",
+		"order": 25,
+		"action": { "type": "view", "path": "suricata-ips/firmas" }
+	},
+	"admin/services/suricata-ips/bans": {
+		"title": "Bans",
+		"order": 30,
+		"action": { "type": "view", "path": "suricata-ips/bans" }
+	},
+	"admin/services/suricata-ips/service": {
+		"title": "Servicio",
+		"order": 40,
+		"action": { "type": "view", "path": "suricata-ips/service" }
+	}
+}

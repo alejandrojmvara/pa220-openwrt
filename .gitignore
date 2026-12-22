@@ -1,0 +1,14 @@
+# artefactos de compilacion
+*.apk
+*.ipk
+*.bin
+*.tar.gz
+# copias y temporales
+*.bak
+*.orig
+*.tmp
+*~
+# por las dudas: nunca subir llaves ni credenciales
+*.key
+*.pem
+id_*

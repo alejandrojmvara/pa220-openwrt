@@ -1,0 +1,17 @@
+#!/bin/sh
+
+# Guardar una sola vez la config de HAProxy que había antes del paquete
+[ -f /etc/haproxy.cfg ] && [ ! -f /etc/haproxy.cfg.pre-sitios ] && \
+	cp -p /etc/haproxy.cfg /etc/haproxy.cfg.pre-sitios
+
+# Asegurar la sección general
+uci -q get haproxy-sitios.general >/dev/null || {
+	uci set haproxy-sitios.general=general
+	uci set haproxy-sitios.general.enabled='0'
+	uci commit haproxy-sitios
+}
+
+/etc/init.d/haproxy-sitios enable
+
+rm -f /tmp/luci-indexcache* /tmp/luci-modulecache/* 2>/dev/null
+exit 0

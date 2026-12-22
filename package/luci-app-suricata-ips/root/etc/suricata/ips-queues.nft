@@ -1,0 +1,13 @@
+table inet ips
+delete table inet ips
+
+table inet ips {
+        chain input_ips {
+                type filter hook input priority 300; policy accept;
+                iifname "wgoci" counter queue flags bypass to 4-7
+        }
+        chain forward_ips {
+                type filter hook forward priority 300; policy accept;
+                counter queue flags bypass to 4-7
+        }
+}

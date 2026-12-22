@@ -1,0 +1,35 @@
+
+config acme
+	option account_email 'admin@example.com'
+	option debug '0'
+
+config cert 'example_wildcard'
+	option enabled '0'
+	option staging '1'
+	list domains 'example.org'
+	list domains '*.example.org'
+	option validation_method 'dns'
+	option dns 'dns_freedns'
+	list credentials 'FREEDNS_User=<FREEDNS_User>'
+	list credentials 'FREEDNS_Password=<FREEDNS_Password>'
+	option calias 'example.com'
+	option dalias 'dalias.example.com'
+
+config cert 'example_subdomain'
+	option enabled '0'
+	option staging '1'
+	list domains 'example.net'
+	list domains 'www.example.net'
+	list domains 'mail.example.net'
+	option validation_method 'webroot'
+
+config cert 'wrt'
+	option enabled '1'
+	option staging '0'
+	option validation_method 'dns'
+	option dns 'dns_porkbun'
+	option key_type 'ec384'
+	list domains 'wrt.example.com'
+	list credentials 'PORKBUN_API_KEY=<PORKBUN_API_KEY>'
+	list credentials 'PORKBUN_SECRET_API_KEY=<PORKBUN_SECRET_API_KEY>'
+

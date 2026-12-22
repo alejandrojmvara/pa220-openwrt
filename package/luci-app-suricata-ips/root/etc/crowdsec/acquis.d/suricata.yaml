@@ -1,0 +1,4 @@
+filenames:
+  - /var/log/suricata/eve.json
+labels:
+  type: suricata-evelogs

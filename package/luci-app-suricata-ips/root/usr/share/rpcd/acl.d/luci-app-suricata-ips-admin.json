@@ -1,0 +1,15 @@
+{
+	"luci-app-suricata-ips-admin": {
+		"description": "Suricata IPS (acciones)",
+		"read": {
+			"ubus": {
+				"suricata-ips-admin": [ "logs" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"suricata-ips-admin": [ "ban_add", "ban_delete", "service", "rules_update" ]
+			}
+		}
+	}
+}

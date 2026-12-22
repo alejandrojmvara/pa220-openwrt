@@ -1,0 +1,21 @@
+# Ban inmediato a IPs que Suricata detecta en listas de reputacion de ET
+type: trigger
+name: local/suricata-reputation-blocklist
+description: "IP en listas de reputacion (ET DROP/Spamhaus/DShield, CINS, Compromised) detectada por Suricata"
+filter: >-
+  evt.Meta.log_type == 'suricata_alert' &&
+  (evt.Parsed.suricata_alert_signature startsWith 'ET DROP' ||
+   evt.Parsed.suricata_alert_signature startsWith 'ET CINS' ||
+   evt.Parsed.suricata_alert_signature startsWith 'ET COMPROMISED')
+groupby: evt.Meta.source_ip
+blackhole: 1m
+reprocess: true
+labels:
+  service: suricata
+  remediation: true
+  confidence: 3
+  spoofable: 0
+  classification:
+    - attack.T1595
+  behavior: "generic:scan"
+  label: "Suricata - IP en lista de reputacion"

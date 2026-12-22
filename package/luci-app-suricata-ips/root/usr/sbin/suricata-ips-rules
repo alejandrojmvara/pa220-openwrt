@@ -1,0 +1,46 @@
+#!/bin/sh
+# Actualiza ET Open de forma segura: baja, valida y recien despues reemplaza
+RULES=/etc/suricata/rules
+CONF=/etc/suricata/suricata.yaml
+URL=https://rules.emergingthreats.net/open/suricata-8.0/emerging.rules.tar.gz
+WORK=/tmp/suricata-rules-update
+LOCK=/var/run/suricata-ips-rules.lock
+HIST=/var/log/suricata/rules-update.log
+
+log() {
+    logger -t suricata-ips-rules "$*"
+    echo "$*"
+    echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$HIST"
+}
+
+[ -f "$LOCK" ] && { log "ERROR: ya hay una actualizacion corriendo"; exit 1; }
+touch "$LOCK"
+trap 'rm -rf "$WORK" "$LOCK"' EXIT
+rm -rf "$WORK"; mkdir -p "$WORK"
+
+wget -q -O "$WORK/et.tar.gz" "$URL" || { log "ERROR: fallo la descarga, se mantienen las reglas actuales"; exit 1; }
+tar -xzf "$WORK/et.tar.gz" -C "$WORK" || { log "ERROR: fallo la extraccion, se mantienen las reglas actuales"; exit 1; }
+ls "$WORK"/rules/*.rules >/dev/null 2>&1 || { log "ERROR: el archivo no trae reglas, se mantienen las actuales"; exit 1; }
+
+# Reputacion (ET DROP / CINS / COMPROMISED) en modo drop
+sed -i -E 's/^alert (.*msg:"ET (DROP|CINS|COMPROMISED))/drop \1/' "$WORK"/rules/*.rules
+log "reputacion en drop: $(cat "$WORK"/rules/*.rules | grep -c '^drop') reglas"
+
+# Firmas deshabilitadas desde la interfaz (/etc/suricata/disable.conf)
+log "$(/usr/sbin/suricata-ips-sigmgmt "$WORK/rules")"
+
+log "validando reglas nuevas..."
+suricata -T -c "$CONF" --set default-rule-path="$WORK/rules" >/dev/null 2>&1 \
+    || { log "ERROR: las reglas nuevas no validan, se mantienen las actuales"; exit 1; }
+
+rm -rf "$RULES.prev"
+[ -d "$RULES" ] && mv "$RULES" "$RULES.prev"
+mkdir -p "$RULES"
+cp "$WORK"/rules/*.rules "$RULES"/
+log "reglas actualizadas: $(cat "$RULES"/*.rules | grep -cE '^(alert|drop)') activas"
+
+PID=$(pgrep -f '^/usr/bin/suricata' | head -1)
+[ -n "$PID" ] && kill -USR2 "$PID" && log "recarga en caliente enviada a Suricata"
+
+tail -n 200 "$HIST" > "$HIST.tmp" 2>/dev/null && mv -f "$HIST.tmp" "$HIST"
+exit 0

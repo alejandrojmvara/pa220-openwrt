@@ -1,0 +1,102 @@
+## --- LuCI completo ---
+CONFIG_PACKAGE_luci=y
+CONFIG_PACKAGE_luci-ssl=y
+CONFIG_PACKAGE_luci-i18n-base-es=y
+CONFIG_PACKAGE_luci-i18n-firewall-es=y
+CONFIG_PACKAGE_luci-proto-ipv6=y
+CONFIG_PACKAGE_luci-app-ttyd=y
+CONFIG_PACKAGE_luci-app-acme=y
+CONFIG_PACKAGE_acme-acmesh=y
+## --- DNS / DHCP ---
+# CONFIG_PACKAGE_dnsmasq is not set
+CONFIG_PACKAGE_dnsmasq-full=y
+CONFIG_PACKAGE_https-dns-proxy=y
+CONFIG_PACKAGE_luci-app-https-dns-proxy=y
+CONFIG_PACKAGE_adblock=y
+CONFIG_PACKAGE_luci-app-adblock=y
+CONFIG_PACKAGE_ddns-scripts=y
+CONFIG_PACKAGE_luci-app-ddns=y
+## --- VPN ---
+CONFIG_PACKAGE_kmod-wireguard=y
+CONFIG_PACKAGE_wireguard-tools=y
+CONFIG_PACKAGE_luci-proto-wireguard=y
+CONFIG_PACKAGE_strongswan-full=y
+CONFIG_PACKAGE_luci-app-strongswan-swanctl=y
+CONFIG_PACKAGE_openvpn-openssl=y
+CONFIG_PACKAGE_xl2tpd=y
+CONFIG_PACKAGE_tailscale=y
+CONFIG_PACKAGE_zerotier=y
+## --- Tuneles ---
+CONFIG_PACKAGE_gre=y
+CONFIG_PACKAGE_vxlan=y
+CONFIG_PACKAGE_luci-proto-vxlan=y
+CONFIG_PACKAGE_ipip=y
+CONFIG_PACKAGE_luci-proto-ipip=y
+CONFIG_PACKAGE_6in4=y
+## --- WAN ---
+CONFIG_PACKAGE_ppp-mod-pppoe=y
+CONFIG_PACKAGE_mwan3=y
+CONFIG_PACKAGE_luci-app-mwan3=y
+## --- Capa 2 (switch administrado) ---
+CONFIG_PACKAGE_ustp=y
+CONFIG_PACKAGE_kmod-bonding=y
+CONFIG_PACKAGE_lldpd=y
+CONFIG_PACKAGE_igmpproxy=y
+CONFIG_PACKAGE_tc-full=y
+## --- Capa 3 / ruteo dinamico (FRR, CLI estilo Cisco con vtysh) ---
+CONFIG_PACKAGE_frr=y
+CONFIG_PACKAGE_frr-zebra=y
+CONFIG_PACKAGE_frr-staticd=y
+CONFIG_PACKAGE_frr-bgpd=y
+CONFIG_PACKAGE_frr-ospfd=y
+CONFIG_PACKAGE_frr-ospf6d=y
+CONFIG_PACKAGE_frr-bfdd=y
+CONFIG_PACKAGE_frr-pimd=y
+## --- Alta disponibilidad (estilo HA de FortiGate) ---
+CONFIG_PACKAGE_keepalived=y
+CONFIG_PACKAGE_luci-app-keepalived=y
+CONFIG_PACKAGE_conntrackd=y
+## --- Firewall / seguridad ---
+CONFIG_PACKAGE_banip=y
+CONFIG_PACKAGE_luci-app-banip=y
+CONFIG_PACKAGE_snort3=y
+CONFIG_PACKAGE_squid=y
+CONFIG_PACKAGE_luci-app-squid=y
+CONFIG_PACKAGE_miniupnpd-nftables=y
+CONFIG_PACKAGE_luci-app-upnp=y
+## --- QoS ---
+CONFIG_PACKAGE_sqm-scripts=y
+CONFIG_PACKAGE_luci-app-sqm=y
+## --- Monitoreo ---
+CONFIG_PACKAGE_luci-app-statistics=y
+CONFIG_PACKAGE_luci-app-nlbwmon=y
+CONFIG_PACKAGE_snmpd-ssl=y
+CONFIG_PACKAGE_luci-app-snmpd=y
+CONFIG_PACKAGE_softflowd=y
+## --- USB (pendrive, modem 4G) ---
+CONFIG_PACKAGE_kmod-usb-storage=y
+CONFIG_PACKAGE_block-mount=y
+CONFIG_PACKAGE_kmod-fs-ext4=y
+CONFIG_PACKAGE_kmod-fs-vfat=y
+CONFIG_PACKAGE_kmod-fs-exfat=y
+CONFIG_PACKAGE_usbutils=y
+CONFIG_PACKAGE_modemmanager=y
+CONFIG_PACKAGE_luci-proto-modemmanager=y
+CONFIG_PACKAGE_kmod-usb-net-qmi-wwan=y
+CONFIG_PACKAGE_kmod-usb-net-cdc-mbim=y
+CONFIG_PACKAGE_kmod-usb-serial-option=y
+## --- Herramientas ---
+CONFIG_PACKAGE_tcpdump=y
+CONFIG_PACKAGE_iperf3=y
+CONFIG_PACKAGE_ethtool=y
+CONFIG_PACKAGE_ip-full=y
+CONFIG_PACKAGE_conntrack=y
+CONFIG_PACKAGE_curl=y
+CONFIG_PACKAGE_ca-bundle=y
+CONFIG_PACKAGE_htop=y
+CONFIG_PACKAGE_nano=y
+CONFIG_PACKAGE_openssh-sftp-server=y
+CONFIG_PACKAGE_etherwake=y
+CONFIG_PACKAGE_luci-app-wol=y
+CONFIG_PACKAGE_bind-dig=y
+CONFIG_PACKAGE_mtr-nojson=y

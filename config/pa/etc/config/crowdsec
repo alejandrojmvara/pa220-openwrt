@@ -1,0 +1,21 @@
+
+config crowdsec 'crowdsec'
+	option data_dir '/srv/crowdsec/data'
+	option db_path '/srv/crowdsec/data/crowdsec.db'
+
+config bouncer
+	option enabled '1'
+	option ipv4 '1'
+	option ipv6 '0'
+	option api_url 'http://localhost:8080/'
+	option update_frequency '10s'
+	option deny_action 'drop'
+	option deny_log '0'
+	option log_prefix 'crowdsec: '
+	option log_level 'info'
+	option filter_input '1'
+	option filter_forward '1'
+	list interface 'eth1'
+	list interface 'wgoci'
+	option api_key '<CROWDSEC_BOUNCER_API_KEY>'
+
