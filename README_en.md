@@ -101,6 +101,7 @@ In `config/pa/`, keys, credentials, domains and public IPs are replaced with pla
 - The authors of PR #26312, who added PA-220 support to OpenWrt.
 - [OpenWrt](https://openwrt.org/), [Suricata](https://suricata.io/) (OISF), [CrowdSec](https://www.crowdsec.net/) and the [ET Open](https://rules.emergingthreats.net/) rules by Proofpoint.
 - The community feed [gromfeeds](https://github.com/grommish/gromfeeds), which provides the Suricata 8 recipe.
+- The documentation, scripts and both LuCI apps were developed with the assistance of Claude (Anthropic).
 
 ## License
 
