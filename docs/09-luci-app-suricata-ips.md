@@ -18,6 +18,8 @@ Todas están en *Servicios → Suricata IPS*:
 
 Toda acción que cambia algo pide confirmación en un cuadro, y el resultado aparece como aviso arriba de la página.
 
+Hay capturas de cada pantalla en [screens.md](screens.md#suricata-ips).
+
 ## Arquitectura
 
 La interfaz es JavaScript del lado del navegador (vistas de LuCI) y habla por ubus con un backend en **ucode**, el lenguaje nativo de rpcd en OpenWrt. ucode lee JSON sin depender de `jq` y es mucho más rápido que un backend en shell.

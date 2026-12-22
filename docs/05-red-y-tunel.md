@@ -236,7 +236,7 @@ El modelo tiene dos piezas:
 
 El puerto 80 se arma solo, a partir del campo "Puerto HTTP" de cada destino, para que funcionen las validaciones HTTP de Let's Encrypt en los servidores.
 
-Ejemplo en `config/pa/etc/config/haproxy-sitios`. HAProxy escucha en la IP del túnel (10.10.10.2).
+Ejemplo en `config/pa/etc/config/haproxy-sitios`. HAProxy escucha en la IP del túnel (10.10.10.2). Hay una captura de la pantalla en [screens.md](screens.md#haproxy-sitios-publicados).
 
 Compilación e instalación:
 

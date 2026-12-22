@@ -75,7 +75,7 @@ The chapters are in `docs/` (in Spanish), in the order the work was done:
 10. [Performance](docs/10-rendimiento.md)
 11. [Operations and recovery](docs/11-operacion-y-recuperacion.md)
 
-Plus a table of [every problem and its solution](docs/problemas.md).
+Plus a table of [every problem and its solution](docs/problemas.md), and [screenshots](docs/screens.md) of both LuCI apps.
 
 ## Repository contents
 

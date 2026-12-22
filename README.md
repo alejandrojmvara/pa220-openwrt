@@ -75,7 +75,7 @@ Los capítulos están en `docs/`, en el orden en que se hizo el trabajo:
 10. [Rendimiento](docs/10-rendimiento.md)
 11. [Operación y recuperación](docs/11-operacion-y-recuperacion.md)
 
-Y una tabla con [todos los problemas y sus soluciones](docs/problemas.md).
+Y una tabla con [todos los problemas y sus soluciones](docs/problemas.md), más las [capturas de pantalla](docs/screens.md) de las dos apps de LuCI.
 
 ## Contenido del repositorio
 
