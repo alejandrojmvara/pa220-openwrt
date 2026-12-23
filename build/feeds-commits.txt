@@ -1,0 +1,15 @@
+# Commits exactos de cada feed usados para compilar las imágenes publicadas
+# (release v1.1, compiladas el 2026-12-12).
+# Árbol base de OpenWrt: ver openwrt-base-commit.txt (PR #26312).
+# URLs de cada feed: ver feeds.conf.
+#
+# Para reproducir el build, después de ./scripts/feeds update -a:
+#   git -C feeds/<feed> checkout <commit>
+# y luego ./scripts/feeds install -a
+
+gromfeeds  917459a0c9211e041ff09ad91f407fe2388e9922
+luci       d257dca06838fcfac8fe40556b72b92c32af7ba3
+packages   5da34d372f07ac6e179cbc9326764be057f2091c
+routing    ea8633da9c461a9bdc62a0323439d31180762e03
+telephony  06feffc2c154993f555b43756ef7db6dd7e58225
+video      4616bdc1e5f811e98240ccae387970dcd1f39f8e
