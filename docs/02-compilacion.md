@@ -11,6 +11,7 @@ Todo lo necesario para reproducirla está en `build/`:
 |---|---|
 | `openwrt-base-commit.txt` | El commit exacto del que se partió (el último del PR) |
 | `feeds.conf` | Los feeds usados, incluido `gromfeeds` para Suricata 8 (capítulo 07) |
+| `feeds-commits.txt` | El commit exacto de cada feed usado en las imágenes publicadas |
 | `pa220.seed` | La semilla de paquetes, ya corregida |
 | `diffconfig` | Solo lo que cambia respecto del `.config` por defecto. Con esto se rearma la configuración completa |
 

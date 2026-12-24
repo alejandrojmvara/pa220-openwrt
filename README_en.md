@@ -1,6 +1,6 @@
 # PA-220 running OpenWrt
 
-*Versión en español: [README.md](README.md). The detailed documentation in `docs/` is in Spanish.*
+*Versión en español: [README.md](README.md). The full documentation is available in English in [`docs/en/`](docs/en/) and in Spanish in [`docs/`](docs/).*
 
 An unlicensed Palo Alto PA-220 turned into the edge router of a homelab with OpenWrt: a WireGuard tunnel to get around CGNAT, SNI-based site publishing without decrypting traffic, attacker blocking with CrowdSec, and inline IPS with Suricata 8, all manageable from LuCI.
 
@@ -61,27 +61,27 @@ This repository documents how it was done, in the order it was done, including t
 
 ## Where to start
 
-The chapters are in `docs/` (in Spanish), in the order the work was done:
+The chapters are in `docs/en/` (Spanish originals in `docs/`), in the order the work was done:
 
-1. [Hardware and why OpenWrt](docs/01-hardware-y-decision.md)
-2. [Building the image](docs/02-compilacion.md)
-3. [Booting from RAM and taking a backup](docs/03-arranque-en-ram-y-backup.md)
-4. [Installing to the eMMC](docs/04-instalacion.md)
-5. [Network, tunnel to Oracle and HAProxy](docs/05-red-y-tunel.md)
-6. [CrowdSec, SSH and remote access](docs/06-crowdsec-y-ssh.md)
-7. [Building Suricata](docs/07-suricata-compilacion.md)
-8. [Suricata as an IPS](docs/08-suricata-ips.md)
-9. [The LuCI app for Suricata](docs/09-luci-app-suricata-ips.md)
-10. [Performance](docs/10-rendimiento.md)
-11. [Operations and recovery](docs/11-operacion-y-recuperacion.md)
+1. [Hardware and why OpenWrt](docs/en/01-hardware-y-decision.md)
+2. [Building the image](docs/en/02-compilacion.md)
+3. [Booting from RAM and taking a backup](docs/en/03-arranque-en-ram-y-backup.md)
+4. [Installing to the eMMC](docs/en/04-instalacion.md)
+5. [Network, tunnel to Oracle and HAProxy](docs/en/05-red-y-tunel.md)
+6. [CrowdSec, SSH and remote access](docs/en/06-crowdsec-y-ssh.md)
+7. [Building Suricata](docs/en/07-suricata-compilacion.md)
+8. [Suricata as an IPS](docs/en/08-suricata-ips.md)
+9. [The LuCI app for Suricata](docs/en/09-luci-app-suricata-ips.md)
+10. [Performance](docs/en/10-rendimiento.md)
+11. [Operations and recovery](docs/en/11-operacion-y-recuperacion.md)
 
-Plus a table of [every problem and its solution](docs/problemas.md), and [screenshots](docs/screens.md) of both LuCI apps.
+Plus a table of [every problem and its solution](docs/en/problemas.md), and [screenshots](docs/en/screens.md) of both LuCI apps.
 
 ## Repository contents
 
 | Folder | Contents |
 |---|---|
-| `docs/` | The documentation, by chapter |
+| `docs/` | The documentation, by chapter (Spanish originals; English translation in `docs/en/`) |
 | `build/` | What you need to reproduce the build: `diffconfig`, package seed, `feeds.conf` and the base commit |
 | `package/luci-app-suricata-ips/` | OpenWrt package: UI, ucode backend, scripts, init and configuration for Suricata IPS |
 | `package/luci-app-haproxy-sitios/` | OpenWrt package: SNI-based site publishing with HAProxy |

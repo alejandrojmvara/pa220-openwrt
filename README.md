@@ -1,6 +1,6 @@
 # PA-220 con OpenWrt
 
-*English version: [README_en.md](README_en.md).*
+*English version: [README_en.md](README_en.md) · Full documentation in English: [docs/en/](docs/en/)*
 
 Un Palo Alto PA-220 sin licencia, convertido en el borde de un homelab con OpenWrt: túnel WireGuard para salir del CGNAT, publicación de sitios por SNI sin descifrar, bloqueo de atacantes con CrowdSec e IPS en línea con Suricata 8, todo administrable desde LuCI.
 
